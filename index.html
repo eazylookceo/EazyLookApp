@@ -131,7 +131,7 @@ function can(o){ // что можно делать с заказом в его �
  const s=o['Статус'],adv=o['Аванс получен']=='Да',r=[];
  const A=(n,ok,why,fn)=>r.push({n,ok,why,fn});
  A('Добавить комментарий',true);
- A('Изменить заказ (товары, данные)',['Ожидает подтверждения','Новый','Закуплен'].includes(s),'Заказ уже отправлен или закрыт');
+ A('Изменить заказ (данные)',['Ожидает подтверждения','Новый','Закуплен','Отправлен'].includes(s),'Заказ уже завершён или закрыт',`editOrd(${o._row})`);
  A('Отметить закупку (вкладка «Действия»)',['Новый','Закуплен'].includes(s)&&!allBought(o),allBought(o)?'Всё уже закуплено':'Заказ не в стадии закупки');
  A('Получить аванс',num(o['Аванс'])>0&&!adv&&!['Закрыт','Отменен'].includes(s),num(o['Аванс'])>0?'Аванс уже получен или заказ закрыт':'У заказа нет аванса');
  A('Указать или изменить ТТН',!['Закрыт','Отменен'].includes(s),'Заказ закрыт',`ttnEd(${o._row})`);
@@ -396,6 +396,15 @@ async function saveNew(){const ch=$('#nch').value;
  its.forEach(i=>i['№ заказа']=no);Object.assign(o,calc(o,its));
  const row=(H,x)=>SH[H].map(k=>x[k]??'');
  try{await act({data:[],upd:[],logs:[['Новый заказ',no,`${ch}: ${fio}, товаров ${its.length}`]],msg:'Заказ '+no+' создан',add:[{sheet:'Заказы',rows:[row('Заказы',o)],objs:[o],into:S.orders},{sheet:'Товары',rows:its.map(i=>row('Товары',i)),objs:its,into:S.items}]});$('#no').remove()}catch(e){alert('Не удалось сохранить: '+e.message)}}
+const EDF={'ФИО':null,'Телефон':null,'Перевозчик':['','Нова Пошта','Meest','Розетка (PRM)','Укрпошта'],'Тип оплаты':['','Післяплата','Пром-оплата','Оплата частинами','Безопасная оплата','Оплата через Monobank'],'Условие доставки':['','Дешева доставка (Prom)','Smart-підписка (Shafa)','Эпицентр: почтомат/ПВЗ','Оплачиваю я (обещал)'],'ТТН':null,'Аванс':null,'Комиссия сайта':null};
+function editOrd(row){const o=S.orders.find(x=>x._row==row),d=document.createElement('div');d.className='full';d.id='eo';
+ d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад</button><h2>Изменить заказ ${esc(o['№'])}</h2><div class="hint">Суммы (Выкуп, комиссии, Выплата, Профит) пересчитаются сами. Товары меняются в «Действия → Закупка товара» кнопкой «Изменить».</div><div class="card">`+
+ Object.entries(EDF).map(([k,opts],n)=>`<label class="mu">${k}</label>`+(opts?`<select id="eo${n}">${(opts.includes(o[k])?opts:[...opts,o[k]]).map(x=>`<option ${x==o[k]?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="eo${n}" value="${esc(o[k])}">`)).join('')+`<button class="btn" onclick="saveOrd(${row})">Сохранить</button></div>`;document.body.append(d)}
+async function saveOrd(row){const o=S.orders.find(x=>x._row==row),v={};
+ Object.keys(EDF).forEach((k,n)=>{let x=document.getElementById('eo'+n).value.trim();if(k=='Аванс'||k=='Комиссия сайта')x=x?num(x):'';if(k=='Телефон'){const p=x.replace(/\D/g,'');x=p.length==10&&p[0]=='0'?'38'+p:p}if(String(x)!=String(o[k]))v[k]=x});
+ if(!Object.keys(v).length)return $('#eo').remove();
+ const ch=Object.keys(v).join(', ');Object.assign(v,calc({...o,...v}));
+ try{await act({data:wr(o,v),upd:[[o,v]],logs:[['Изменение заказа',o['№'],'Изменено: '+ch]],msg:'Заказ изменён: '+o['№']});$('#eo').remove();if($('#ord')){$('#ord').remove();openOrder(o['№'])}}catch(e){alert('Не удалось сохранить: '+e.message)}}
 window.addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render();
  const t=JSON.parse(localStorage.tk||'null');
  if(SID&&ME&&t&&t.exp>Date.now()){tok=t.tok;start()}
