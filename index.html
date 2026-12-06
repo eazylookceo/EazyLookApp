@@ -3,38 +3,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EazyLook</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f5fd6">
+<meta name="theme-color" content="#17181c"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f5fb;--cd:#fff;--tx:#161a2b;--mu:#6b7191;--ac:#5b5bd6;--ac2:#8b5cf6;--ln:#e6e8f2;--sh:0 6px 18px #1b1f4a14}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--cd:#181c30;--tx:#eceefb;--mu:#9aa1c4;--ln:#262b47;--sh:0 6px 18px #0007}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:96px}
-header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;font-size:19px;border-radius:0 0 24px 24px;box-shadow:var(--sh)}
-#who{font-size:13px;font-weight:600;background:#fff3;padding:6px 12px;border-radius:99px;cursor:pointer}
+:root{--ink:#17181c;--paper:#f4efe4;--card:#fffdf8;--mu:#6c6a63;--ac:#ffd43b;--line:#d8d2c3}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Golos Text","Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);padding-bottom:92px;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--ink);color:#fff;font-weight:800;font-size:20px;letter-spacing:.5px;border-bottom:4px solid var(--ac)}
+#who{font-size:12px;font-weight:700;background:var(--ac);color:var(--ink);padding:5px 10px;border-radius:4px;cursor:pointer}
 main{max-width:860px;margin:auto;padding:12px}
-.card{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:14px;margin:10px 0;box-shadow:var(--sh)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:12px;margin:12px 0;box-shadow:4px 4px 0 var(--ink)}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.hint{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:13.5px}
-.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);margin:4px 4px 0 0}
-.st{color:#fff;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700}
-.it{font-size:13.5px;color:var(--mu);padding:5px 0;border-top:1px solid var(--ln)}
-.btn{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer;margin:6px 6px 0 0}
-.btn.sec{background:var(--ln);color:var(--tx)}.btn.off{background:var(--ln);color:var(--mu);opacity:.7}
-input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;margin:6px 0;background:var(--cd);color:var(--tx);font:inherit}
-.tabs{position:fixed;left:12px;right:12px;bottom:12px;display:flex;background:var(--cd);border:1px solid var(--ln);border-radius:24px;box-shadow:var(--sh);padding:6px;z-index:6;max-width:520px;margin:auto}
-.tabs button{flex:1;border:0;background:none;padding:8px 4px;border-radius:18px;color:var(--mu);font-weight:600;font-size:12px;font-family:inherit}.tabs i{display:block;font-style:normal;font-size:20px}.tabs .on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
-.full{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:14px}
-.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 10px;font-size:14px}.kv b{color:var(--mu);font-weight:500}
-.why{font-size:12px;color:#d9485f;margin-bottom:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tile{position:relative;background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px 12px;box-shadow:var(--sh);cursor:pointer}.tile.dim{opacity:.55}.tile .ic{font-size:28px}.tile small{display:block;color:var(--mu)}
-.bdg{position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
-.sech{margin:18px 4px 4px;font-size:15px}.big{font-size:17px;font-weight:700;margin:6px 0 2px}.mu{color:var(--mu);font-size:13px}
-.toast{position:fixed;left:12px;right:12px;bottom:92px;max-width:480px;margin:auto;background:#161a2b;color:#fff;border-radius:16px;padding:12px 16px;z-index:30;box-shadow:var(--sh)}.toast button{float:right;border:0;background:#fff3;color:#fff;border-radius:10px;padding:4px 12px}
-.art{font-size:24px;font-weight:800;color:var(--ac)}.qty{font-size:20px;font-weight:800;background:color-mix(in srgb,var(--ac) 14%,transparent);padding:2px 12px;border-radius:12px}
-.cost{font-size:20px;font-weight:800}.cost small{font-size:12px;font-weight:500;color:var(--mu)}.cont{font-weight:700;margin-top:6px}
-.sum{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}.sum .mu{color:#ffffffcc}.sum .big{font-size:28px;margin:2px 0}
-.btn.sm{padding:7px 14px;font-size:13px;border-radius:99px}
-.rc{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;margin-right:6px}.rc.ok{background:#dcfce7;color:#15803d}.rc.no{background:var(--ln);color:var(--mu)}.rc.no.due{background:#fee2e2;color:#b91c1c}
+.hint{background:#fff3bf;border:2px dashed var(--ink);border-radius:6px;padding:8px 12px;margin:10px 0;font-size:13.5px}
+.chip{display:inline-block;padding:2px 9px;border:2px solid var(--ink);border-radius:4px;font-size:12px;font-weight:700;background:#fff;margin:4px 4px 0 0}
+.st{padding:3px 10px;border-radius:4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.it{font-size:13.5px;color:var(--mu);padding:5px 0;border-top:1px solid var(--line)}
+.btn{border:2px solid var(--ink);border-radius:6px;padding:11px 16px;background:var(--ac);color:var(--ink);font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;margin:6px 6px 0 0;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.sec{background:#fff}.btn.off{background:#e7e2d4;color:#8a8678;box-shadow:none}.btn.sm{padding:6px 12px;font-size:13px}
+input,select,textarea{width:100%;padding:11px 12px;border:2px solid var(--ink);border-radius:6px;margin:6px 0;background:#fff;color:var(--ink);font:inherit}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--ink);padding:6px 8px 10px;z-index:6}
+.tabs button{flex:1;border:0;background:none;padding:8px 4px;border-radius:6px;color:#bdb8aa;font-weight:700;font-size:12px;font-family:inherit}.tabs i{display:block;font-style:normal;font-size:20px}.tabs .on{background:var(--ac);color:var(--ink)}
+.full{position:fixed;inset:0;background:var(--paper);z-index:20;overflow:auto;padding:14px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 10px;font-size:14px}.kv b{color:var(--mu);font-weight:600}
+.why{font-size:12px;color:#c92a2a;font-weight:700;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tile{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:16px 12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer}.tile.dim{opacity:.55}.tile .ic{font-size:28px}.tile small{display:block;color:var(--mu)}
+.bdg{position:absolute;top:-10px;right:-8px;background:#e03131;color:#fff;border:2px solid var(--ink);border-radius:99px;padding:0 9px;font-size:13px;font-weight:800}
+.sech{margin:20px 2px 4px;font-size:15px;text-transform:uppercase;letter-spacing:.5px;border-bottom:3px solid var(--ink);padding-bottom:3px}
+.big{font-size:17px;font-weight:800;margin:6px 0 2px}.mu{color:var(--mu);font-size:13px}
+.toast{position:fixed;left:12px;right:12px;bottom:84px;max-width:480px;margin:auto;background:var(--ink);color:#fff;border:2px solid var(--ac);border-radius:8px;padding:12px 16px;z-index:30}.toast button{float:right;border:2px solid var(--ac);background:none;color:var(--ac);border-radius:6px;padding:3px 12px;font-weight:700}
+.art{font-size:24px;font-weight:800}.qty{font-size:20px;font-weight:800;background:var(--ac);border:2px solid var(--ink);padding:0 12px;border-radius:4px}
+.cost{font-size:20px;font-weight:800}.cost small{font-size:12px;font-weight:500;color:var(--mu)}.cont{font-weight:800;margin-top:6px}
+.sum{background:var(--ink);color:#fff}.sum .mu{color:#cfcabb}.sum .big{font-size:30px;color:var(--ac)}
+.rc{font-size:12px;font-weight:800;padding:3px 8px;border-radius:4px;border:2px solid var(--ink)}.rc.ok{background:#d3f9d8;color:#2b8a3e}.rc.no{background:var(--line);color:var(--mu)}.rc.no.due{background:#ffe3e3;color:#c92a2a}
+.oc{display:flex;border:2px solid var(--ink);border-radius:8px;margin:14px 0;box-shadow:4px 4px 0 var(--ink);overflow:hidden;color:#fff;cursor:pointer}
+.ob{flex:1;padding:10px 12px;min-width:0}.os{width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;text-align:center;font-weight:800;font-size:12px;text-transform:uppercase;border-left:2px solid var(--ink)}
+.on{font-size:18px;font-weight:800}.ch{font-size:12px;font-weight:700;opacity:.92}.who{font-weight:700;margin:2px 0 4px}.oi{font-size:13px;border-top:1px solid #ffffff55;padding:3px 0;overflow-wrap:anywhere}
+.pr{font-size:22px;font-weight:800}.pf{background:#fff;color:#2b8a3e;font-weight:800;font-size:13px;padding:2px 9px;border-radius:4px;border:2px solid var(--ink)}.pf.neg{color:#c92a2a}.pf.no{color:var(--mu);font-weight:600}
+.oc .mu{color:#ffffffcc}.oc .why{color:#fff;background:#c92a2a;padding:1px 6px;display:inline-block;border-radius:3px}
+.oh{padding:12px 14px;color:#fff;border:2px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);margin:12px 0}
 </style></head><body>
 <header><span>EazyLook</span><span id="who" onclick="settings()" style="cursor:pointer"></span></header>
 <main id="app"></main>
@@ -52,7 +59,7 @@ const SH={
 'Поставщики':['Наш номер','Поставщик','Улица','Контейнер','Актуальный ассортимент','Популярность'],
 'Настройки':['Ключ','Значение'],
 'Очередь':['ID','Дата','Тип','№ заказа','Статус','Результат']};
-const ST={'Ожидает подтверждения':'#8a96a8','Новый':'#2a6df4','Закуплен':'#8e44ad','Отправлен':'#d99a00','Выполнен':'#1a9b4b','Отказ':'#d33','Возврат':'#a0201a','Закрыт':'#666','Отменен':'#999'};
+const ST={'Ожидает подтверждения':'#ced4da','Новый':'#adb5bd','Закуплен':'#f76707','Отправлен':'#ffd43b','Выполнен':'#37b24d','Отказ':'#e03131','Возврат':'#862e2e','Закрыт':'#495057','Отменен':'#868e96'};
 const ACTIVE=['Ожидает подтверждения','Новый','Закуплен','Отправлен','Возврат'];
 const ACTIONS=['Закупка товара','Отправка заказов','Возврат посылок','Возврат средств','Получение аванса','Выдача чеков','Изменение баланса','Возврат заказа','Возврат комиссии','Сдача товара'];
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -65,7 +72,7 @@ let tok=null,tc=null,SID=localStorage.sid,ME=localStorage.me,S={orders:[],items:
 function auth(){return new Promise((ok,no)=>{ares={ok,no};
  if(!tc)tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
   callback:r=>{if(r.access_token){tok=r.access_token;localStorage.tk=JSON.stringify({tok,exp:Date.now()+(r.expires_in-120)*1000});
-   if(!localStorage.em)fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}}).then(x=>x.json()).then(j=>{if(j.email)localStorage.em=j.email}).catch(()=>{});ares.ok()}else ares.no(new Error(r.error||'auth'))},
+   (localStorage.em?Promise.resolve():fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}}).then(x=>x.json()).then(j=>{if(j.email)localStorage.em=j.email}).catch(()=>{})).then(()=>ares.ok())}else ares.no(new Error(r.error||'auth'))},
   error_callback:e=>ares.no(new Error(e.type||'popup'))});
  tc.requestAccessToken({prompt:'',hint:localStorage.em||undefined})});}
 async function g(p,o={},retry=1){
@@ -148,10 +155,10 @@ function render(){
  const t=$('#tabs');t.hidden=!tok;
  t.innerHTML=[['orders','🧾','Заказы'],['act','⚡','Действия'],['log','🕘','Журнал']].map(([k,ic,n])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';S.sub='';render()"><i>${ic}</i>${n}</button>`).join('');
  const a=$('#app');
- if(!SID||!ME)return a.innerHTML=`<div class="card"><h3>Первая настройка</h3>
+ if(!SID)return a.innerHTML=`<div class="card"><h3>Первая настройка</h3>
   <div class="hint">Откройте вашу Google Таблицу и скопируйте адрес из строки браузера целиком, вставьте сюда.</div>
   <input id="sid" placeholder="Адрес или ID Google Таблицы" value="${esc(SID||'')}">
-  <div class="hint">Кто вы? Введите своё имя (оно нужно, чтобы показывать вам только чужие изменения).</div>
+  <div class="hint">Своё имя можно не вводить: приложение спросит его один раз после входа и запомнит для вашего аккаунта.</div>
   <input id="me" placeholder="Ваше имя" value="${esc(ME||'')}">
   <button class="btn" onclick="saveCfg()">Сохранить</button></div>`;
  if(!tok)return a.innerHTML=`<div class="card"><h3>Вход</h3><div class="hint">Нажмите кнопку и выберите рабочий аккаунт Google.</div>
@@ -168,14 +175,12 @@ function ordersHtml(){
  return `<div class="hint">Нажмите на заказ, чтобы открыть его и посмотреть, что с ним можно сделать.</div><button class="btn" onclick="newOrder()">➕ Новый заказ</button>
  <input placeholder="Поиск: номер, имя, телефон, ТТН, код" value="${esc(S.q)}" oninput="S.q=this.value;render();this.focus()">
  <div>${[['all','За всё время'],['mon','За месяц'],['act','Активные']].map(([k,n])=>`<button class="btn ${S.flt==k?'':'sec'}" onclick="S.flt='${k}';render()">${n}</button>`).join('')}</div>`+
- `<div>${['','Пром','Эпицентр','Шафа','Наложка'].map(c=>`<button class="btn sm ${S.ch==c?'':'sec'}" onclick="S.ch='${c}';render()">${c||'Все каналы'}</button>`).join('')}</div><div class="mu" style="margin:6px 4px">Заказов: ${L.length} · на сумму ${money(L.reduce((s,o)=>s+total(o),0))}</div>`+(L.map(o=>`<div class="card" style="border-left:6px solid ${ST[o['Статус']]||'#888'}" onclick="openOrder('${esc(o['№'])}')"><div class="row"><b>№ ${esc(o['№'])}</b><span>${rcp(o)}<span class="st" style="background:${ST[o['Статус']]||'#888'}">${esc(o['Статус']||'—')}</span></span></div>
- <div><span class="chip">${esc(o['Канал'])}</span><span class="chip">${esc(o['Тип оплаты']||'тип оплаты не указан')}</span></div>
- <div class="row"><span>${esc(o['ФИО'])}</span><b>${money(total(o))}</b></div>${ttnOk(o['ТТН'])?`<div class="mu">ТТН ${esc(o['ТТН'])}</div>`:''}${ttnOk(o['Возвратная ТТН'])?`<div class="mu">↩ Возвратная ТТН ${esc(o['Возвратная ТТН'])}</div>`:''}${o['Статус']=='Выполнен'&&ttnOk(o['Возвратная ТТН'])?'<div class="why">⚠ Клиент создал возврат</div>':''}${itemsOf(o).map(i=>`<div class="it">${esc(i['Код'])} · ${esc(i['Размер'])} · ${esc(i['Цвет'])} × ${esc(i['Количество']||1)}${nameOf(i)?' · '+esc(nameOf(i)):''}</div>`).join('')}</div>`).join('')||'<div class="card">Заказов не найдено</div>')}
+ `<div>${['','Пром','Эпицентр','Шафа','Наложка'].map(c=>`<button class="btn sm ${S.ch==c?'':'sec'}" onclick="S.ch='${c}';render()">${c||'Все каналы'}</button>`).join('')}</div><div class="mu" style="margin:6px 4px">Заказов: ${L.length} · на сумму ${money(L.reduce((s,o)=>s+total(o),0))}</div>`+(L.map(o=>`<div class="oc" style="background:${CHC[o['Канал']]||'#555'}" onclick="openOrder('${esc(o['№'])}')"><div class="ob"><div class="row"><span class="on">№ ${esc(o['№'])}</span><span class="ch">${esc(o['Канал'])} · ${esc(o['Тип оплаты']||'тип оплаты?')}</span></div><div class="who">${esc(o['ФИО'])}</div>${itemsOf(o).map(i=>`<div class="oi"><b>${esc(i['Код'])}</b> · ${esc(i['Размер'])} · ${esc(i['Цвет'])} × ${esc(i['Количество']||1)}${nameOf(i)?' · '+esc(nameOf(i)):''}</div>`).join('')}${ttnOk(o['ТТН'])?`<div class="mu">ТТН ${esc(o['ТТН'])}</div>`:''}${ttnOk(o['Возвратная ТТН'])?`<div class="mu">↩ Возвратная ТТН ${esc(o['Возвратная ТТН'])}</div>`:''}${o['Статус']=='Выполнен'&&ttnOk(o['Возвратная ТТН'])?'<div class="why">⚠ Клиент создал возврат</div>':''}<div class="row" style="margin-top:6px"><span class="pr">${money(total(o))}</span>${pfPill(o)}</div></div><div class="os" style="background:${ST[o['Статус']]||'#868e96'};color:${ink(ST[o['Статус']]||'#868e96')}"><span>${esc(o['Статус']||'—')}</span>${rcp(o)}</div></div>`).join('')||'<div class="card">Заказов не найдено</div>')}
 function openOrder(n){
  const o=S.orders.find(x=>x['№']==n);if(!o)return;const d=document.createElement('div');d.className='full';d.id='ord';
  const F=['Канал','Тип оплаты','Дата','ФИО','Телефон','Перевозчик','ТТН','Возвратная ТТН','Состояние посылки','Условие доставки','Стоимость доставки','Аванс','Аванс получен','Выкуп','Комиссия сайта','Комиссия банка','Выплата','Профит','Реал','Чек выдан','Стоимость возвратной доставки','Возвращено клиенту','Комиссия сайта возвращена'];
  const cm=S.log.filter(e=>e['Тип']=='Комментарий'&&e['№ заказа']==n&&e['Отменена']!='Да').reverse();
- d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад к заказам</button><h2>Заказ № ${esc(n)} <span class="st" style="background:${ST[o['Статус']]||'#888'}">${esc(o['Статус'])}</span></h2>
+ d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад к заказам</button><div class="oh" style="background:${CHC[o['Канал']]||'#555'}"><div class="row"><b style="font-size:20px">Заказ № ${esc(n)}</b><span class="st" style="background:${ST[o['Статус']]||'#868e96'};color:${ink(ST[o['Статус']]||'#868e96')};border:2px solid #17181c">${esc(o['Статус'])}</span></div><div>${esc(o['Канал'])} · ${esc(o['Тип оплаты']||'')}</div></div><div class="card"><div class="row"><span class="pr">${money(total(o))}</span>${pfPill(o)}</div></div>
  <div class="card kv">${F.filter(k=>o[k]!==''&&!(k=='Возвратная ТТН'&&!ttnOk(o[k]))).map(k=>`<b>${k}</b><span>${k=='Дата'?fdate(o[k]):esc(o[k])}${k=='Телефон'?` <a href="#" onclick="navigator.clipboard.writeText('${esc(o[k])}');return false">копировать</a>`:''}</span>`).join('')}</div>
  ${psSel(o)}<div class="card"><b>Товары</b>${itemsOf(o).map(i=>`<div class="it">${esc(nameOf(i))} ${esc(i['Код'])} · ${esc(i['Размер'])} · ${esc(i['Цвет'])} × ${esc(i['Количество'])} · ${money(i['Цена за шт'])} · куплено ${esc(i['Закуплено шт']||0)}</div>`).join('')||'Товаров нет'}</div>
  <div class="card"><b>Что можно сделать</b><div class="hint">Серые кнопки сейчас недоступны, под ними написана причина.</div>${can(o).map((a,i)=>`<div><button class="btn ${a.ok?'':'off'}" onclick="${a.ok?(a.fn||(i==0?"$('#cm').focus()":"alert('Эта функция появится в следующей версии')")):`alert('${esc(a.why)}')`}">${a.n}</button>${a.ok?'':`<div class="why">${esc(a.why)}</div>`}</div>`).join('')}</div>
@@ -187,9 +192,9 @@ function settings(){if(!confirm('Сменить таблицу или имя? В
  try{if(tok)google.accounts.oauth2.revoke(tok)}catch(e){}
  tok=null;SID=ME=undefined;localStorage.removeItem('sid');localStorage.removeItem('me');localStorage.removeItem('tk');localStorage.removeItem('em');S.orders=[];S.items=[];S.log=[];S.cfg=[];render()}
 function saveCfg(){const m=($('#sid').value||'').match(/\/d\/([\w-]+)/),id=m?m[1]:($('#sid').value||'').trim(),me=$('#me').value.trim();
- if(!id||!me)return alert('Заполните оба поля');SID=localStorage.sid=id;ME=localStorage.me=me;render()}
+ if(!id)return alert('Вставьте адрес таблицы');SID=localStorage.sid=id;ME=localStorage.me=me;render()}
 async function start(){
- try{if(!tok)await auth();$('#app').innerHTML='<div class="card">Загружаю данные…</div>';await ensure();await fixHdr();await load();try{await fixBadTtn();await autoStatus()}catch(e){}try{await autoCharge();await autoPay()}catch(e){}
+ try{if(!tok)await auth();$('#app').innerHTML='<div class="card">Загружаю данные…</div>';await ensure();await fixHdr();await load();await whoAmI();try{await fixBadTtn();await autoStatus()}catch(e){}try{await autoCharge();await autoPay()}catch(e){}
   const r=seenRow(),n=news();render();
   if(!r){await setSeen()}else if(n.length)showNews(n);else await setSeen()}
  catch(e){tok=null;render();$('#err').innerHTML=`<div class="hint">Не получилось: ${esc(e.message)}. Проверьте адрес таблицы и доступ аккаунта.</div>`}}
@@ -405,8 +410,16 @@ async function saveOrd(row){const o=S.orders.find(x=>x._row==row),v={};
  if(!Object.keys(v).length)return $('#eo').remove();
  const ch=Object.keys(v).join(', ');Object.assign(v,calc({...o,...v}));
  try{await act({data:wr(o,v),upd:[[o,v]],logs:[['Изменение заказа',o['№'],'Изменено: '+ch]],msg:'Заказ изменён: '+o['№']});$('#eo').remove();if($('#ord')){$('#ord').remove();openOrder(o['№'])}}catch(e){alert('Не удалось сохранить: '+e.message)}}
+async function whoAmI(){const em=localStorage.em;if(!em)return;const k='user:'+em,r=S.cfg.find(x=>x['Ключ']==k);
+ if(r){ME=r['Значение'];localStorage.me=ME;return}
+ const n=String(ME||prompt('Как вас зовут? Имя будет видно в журнале и в окне «Что нового».')||'').trim();if(!n)return;
+ await app('Настройки!A1',[[k,n]]);S.cfg.push({'Ключ':k,'Значение':n,_row:S.cfg.length+2});ME=localStorage.me=n}
+const CHC={'Пром':'#6f42c1','Эпицентр':'#0b7285','Шафа':'#c2255c','Наложка':'#343a40'};
+const ink=c=>['#ffd43b','#adb5bd','#ced4da'].includes(String(c).toLowerCase())?'#17181c':'#fff';
+const profitOf=o=>{const its=itemsOf(o);if(!its.length||its.some(i=>!num(i['Стоимость закупки'])))return null;return o['Профит']!==''?num(o['Профит']):calc(o)['Профит']};
+const pfPill=o=>{const p=profitOf(o);return p===null?'<span class="pf no">профит: нет закупки</span>':`<span class="pf ${p<0?'neg':''}">профит ${p>0?'+':''}${money(p)}</span>`};
 window.addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render();
  const t=JSON.parse(localStorage.tk||'null');
- if(SID&&ME&&t&&t.exp>Date.now()){tok=t.tok;start()}
- else if(SID&&ME&&localStorage.em){const w=setInterval(async()=>{if(window.google&&google.accounts){clearInterval(w);try{await auth();start()}catch(e){render()}}},200)}});
+ if(SID&&t&&t.exp>Date.now()){tok=t.tok;start()}
+ else if(SID&&localStorage.em){const w=setInterval(async()=>{if(window.google&&google.accounts){clearInterval(w);try{await auth();start()}catch(e){render()}}},200)}});
 </script></body></html>
