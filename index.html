@@ -102,13 +102,13 @@ async function act({data,upd,logs,msg,add=[]}){
  const old=upd.map(([o,n])=>[o,Object.fromEntries(Object.keys(n).map(k=>[k,o[k]]))]);
  if(data.length)await bu(data.map(d=>({range:d.r,values:[[d.v]]})));
  upd.forEach(([o,n])=>Object.assign(o,n));
- const ad=[];for(const a of add){const r=await app(a.sheet+'!A1',a.rows),rg=r.updates.updatedRange,m=+(rg.match(/(\d+):/)||[0,0])[1];a.objs.forEach((o,k)=>o._row=m+k);ad.push({rg,objs:a.objs});S.stock.push(...a.objs)}
+ const ad=[];for(const a of add){const r=await app(a.sheet+'!A1',a.rows),rg=r.updates.updatedRange,m=+(rg.match(/(\d+):/)||[0,0])[1];a.objs.forEach((o,k)=>o._row=m+k);ad.push({rg,objs:a.objs,into:a.into||S.stock});(a.into||S.stock).push(...a.objs)}
  const es=[];for(const l of logs)es.push(await addLog(...l));
  render();
  toast(msg,async()=>{try{
   if(data.length)await bu(data.map(d=>({range:d.r,values:[[d.p]]})));
   old.forEach(([o,n])=>Object.assign(o,n));
-  if(ad.length){await g('/values:batchClear',{method:'POST',body:JSON.stringify({ranges:ad.map(x=>x.rg)})});ad.forEach(x=>x.objs.forEach(o=>{const k=S.stock.indexOf(o);if(k>=0)S.stock.splice(k,1)}))}
+  if(ad.length){await g('/values:batchClear',{method:'POST',body:JSON.stringify({ranges:ad.map(x=>x.rg)})});ad.forEach(x=>x.objs.forEach(o=>{const k=x.into.indexOf(o);if(k>=0)x.into.splice(k,1)}))}
   for(const e of es){if(e['Тип']=='Комментарий'){await put('Журнал!J'+e._row,[['Да']]);e['Отменена']='Да'}else await addLog('Отмена',e['№ заказа'],'Отмена: '+e['Описание'],e['Сумма']===''?'':-num(e['Сумма']),e['Счёт'])}
   render();const on=es[0]&&es[0]['№ заказа'];if($('#ord')&&on){$('#ord').remove();openOrder(on)}toast('Действие отменено')}catch(x){alert('Не удалось отменить: '+x.message)}})}
 async function fixHdr(){const hd=((await g('/values/'+encodeURIComponent('Заказы!1:1'))).values||[[]])[0];if(hd.length<SH['Заказы'].length)await put('Заказы!A1',[SH['Заказы']])}
@@ -165,7 +165,7 @@ function ordersHtml(){
  if(S.flt=='mon')L=L.filter(o=>Date.parse(o['Дата'])>=m);
  if(q)L=L.filter(o=>(o['№']+o['ФИО']+o['Телефон']+o['ТТН']+itemsOf(o).map(i=>i['Код']+nameOf(i)).join(' ')).toLowerCase().includes(q));
  L.sort((a,b)=>(Date.parse(b['Дата'])||0)-(Date.parse(a['Дата'])||0)||b._row-a._row);
- return `<div class="hint">Нажмите на заказ, чтобы открыть его и посмотреть, что с ним можно сделать.</div>
+ return `<div class="hint">Нажмите на заказ, чтобы открыть его и посмотреть, что с ним можно сделать.</div><button class="btn" onclick="newOrder()">➕ Новый заказ</button>
  <input placeholder="Поиск: номер, имя, телефон, ТТН, код" value="${esc(S.q)}" oninput="S.q=this.value;render();this.focus()">
  <div>${[['all','За всё время'],['mon','За месяц'],['act','Активные']].map(([k,n])=>`<button class="btn ${S.flt==k?'':'sec'}" onclick="S.flt='${k}';render()">${n}</button>`).join('')}</div>`+
  `<div>${['','Пром','Эпицентр','Шафа','Наложка'].map(c=>`<button class="btn sm ${S.ch==c?'':'sec'}" onclick="S.ch='${c}';render()">${c||'Все каналы'}</button>`).join('')}</div><div class="mu" style="margin:6px 4px">Заказов: ${L.length} · на сумму ${money(L.reduce((s,o)=>s+total(o),0))}</div>`+(L.map(o=>`<div class="card" style="border-left:6px solid ${ST[o['Статус']]||'#888'}" onclick="openOrder('${esc(o['№'])}')"><div class="row"><b>№ ${esc(o['№'])}</b><span>${rcp(o)}<span class="st" style="background:${ST[o['Статус']]||'#888'}">${esc(o['Статус']||'—')}</span></span></div>
@@ -370,6 +370,32 @@ function logDetail(id){const e=S.log.find(x=>String(x.ID)==String(id));if(!e)ret
  const ds=String(e['Описание']||''),more=S.orders.filter(x=>x['№']&&x!==o&&String(x['№']).length>=3&&new RegExp('(^|\\D)'+x['№']+'(\\D|$)').test(ds)).slice(0,15);
  d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад</button><h2>${esc(e['Тип'])}</h2><div class="card kv"><b>Когда</b><span>${fdt(e['Дата'])}</span><b>Кто</b><span>${esc(e['Кто'])}</span>${e['№ заказа']?`<b>Заказ</b><span>${esc(e['№ заказа'])}${o?' · '+esc(o['Канал'])+' · '+esc(o['ФИО']):' (не найден)'}</span>`:''}${e['Счёт']?`<b>Счёт</b><span>${esc(e['Счёт'])}</span>`:''}${e['Сумма']!==''&&e['Сумма']!=null?`<b>Сумма</b><span>${money(e['Сумма'])}</span>`:''}${e['Остаток после']!==''&&e['Остаток после']!=null?`<b>Остаток после</b><span>${money(e['Остаток после'])}</span>`:''}${e['Отменена']=='Да'?'<b>Статус</b><span>отменена</span>':''}</div><div class="card"><b>Описание</b><div style="white-space:pre-wrap">${esc(ds)}</div></div>`+
  [o,...more].filter(Boolean).map(x=>`<button class="btn" onclick="this.parentNode.remove();openOrder('${esc(x['№'])}')">Открыть заказ № ${esc(x['№'])}</button>`).join('');document.body.append(d)}
+const parseT=t=>{t=String(t||'').trim();const m=t.match(/^(.*?)\s*р\.\s*([A-Za-zА-Яа-я0-9]+(?:-[A-Za-zА-Яа-я0-9]+)?)\s+(.+?)\s*\((\d+\s*[\/|]\s*\d+)\)\s*$/);
+ if(m)return{n:m[1].trim(),s:m[2],c:m[3].trim(),k:m[4].replace(/\s/g,'').replace('|','/')};
+ const c=t.match(/\((\d+\s*[\/|]\s*\d+)\)\s*$/);return{n:t,s:'-',c:'-',k:c?c[1].replace(/\s/g,'').replace('|','/'):''}};
+let NI=1;
+const nit=n=>`<div class="card"><b>Товар ${n+1}</b><input id="nt${n}" placeholder="Название целиком (размер, цвет и артикул в конце)"><input id="np${n}" type="number" placeholder="Цена за шт"><input id="nq${n}" type="number" placeholder="Количество" value="1"><input id="nc${n}" type="number" placeholder="Закупка за шт (если известна)"></div>`;
+function newOrder(){NI=1;const d=document.createElement('div');d.className='full';d.id='no';
+ d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад</button><h2>Новый заказ</h2><div class="card"><label class="mu">Канал</label><select id="nch" onchange="nof()"><option>Наложка</option><option>Шафа</option><option>Эпицентр</option></select><div id="nfm"></div></div>`;document.body.append(d);nof()}
+function nof(){const ch=$('#nch').value,f=$('#nfm');
+ if(ch=='Эпицентр'){f.innerHTML=`<div class="hint">Вставьте ссылку на заказ из кабинета Эпицентра (или его идентификатор). Заказ появится в списке в течение 10 минут.</div><input id="nlk" placeholder="Ссылка или ID заказа Эпицентра"><button class="btn" onclick="saveNew()">Отправить запрос</button>`;return}
+ f.innerHTML=(ch=='Шафа'?`<input id="nn" placeholder="Номер заказа Шафы (цифры)"><select id="npt"><option>Безопасная оплата</option><option>Післяплата</option></select><label class="mu"><input type="checkbox" id="nsm" style="width:auto"> Клиент со Smart-підпискою</label><br>`:`<label class="mu"><input type="checkbox" id="nfop" style="width:auto" checked> Отправка от имени ФОП</label><br>`)+
+ `<input id="nfio" placeholder="ФИО клиента"><input id="nph" placeholder="Телефон"><select id="ncr"><option>Нова Пошта</option><option>Meest</option><option>Розетка (PRM)</option><option>Укрпошта</option></select><input id="ntt" placeholder="ТТН (можно позже)"><input id="nad" type="number" placeholder="Аванс (если есть)"><div id="nit">${nit(0)}</div><button class="btn sec" onclick="NI++;$('#nit').insertAdjacentHTML('beforeend',nit(NI-1))">+ ещё товар</button><button class="btn" onclick="saveNew()">Сохранить заказ</button>`}
+async function saveNew(){const ch=$('#nch').value;
+ if(ch=='Эпицентр'){const lk=$('#nlk').value.trim();if(!lk)return alert('Вставьте ссылку или ID заказа');
+  try{await app('Очередь!A1',[[Date.now(),new Date().toISOString(),'Эпицентр заказ',lk,'ожидает','']]);$('#no').remove();toast('Запрос отправлен: заказ появится в течение 10 минут')}catch(e){alert('Не удалось сохранить: '+e.message)}return}
+ const its=[];for(let n=0;n<NI;n++){const t=$('#nt'+n).value.trim(),p=num($('#np'+n).value),q=num($('#nq'+n).value)||1;if(!t&&!p)continue;const x=parseT(t);
+  if(!x.k||!p)return alert('У товара '+(n+1)+' нужны артикул в конце названия, например (18/1276), и цена');
+  its.push({'Название':x.n,'Код':x.k,'Размер':x.s,'Цвет':x.c,'Количество':q,'Цена за шт':p,'Стоимость закупки':num($('#nc'+n).value)||'','Закуплено шт':0})}
+ const fio=$('#nfio').value.trim();if(!fio||!its.length)return alert('Укажите ФИО и хотя бы один товар');
+ let no;if(ch=='Шафа'){no=$('#nn').value.trim();if(!/^\d+$/.test(no))return alert('Номер заказа Шафы: только цифры')}
+ else{const d=new Date(),pr=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');no=pr+String(S.orders.filter(o=>String(o['№']).startsWith(pr)&&o['Канал']=='Наложка').length+1).padStart(2,'0')}
+ if(S.orders.some(o=>o['№']==no))return alert('Заказ с номером '+no+' уже есть');
+ const ph=($('#nph').value||'').replace(/\D/g,''),tt=$('#ntt').value.trim(),
+  o={'№':no,'Канал':ch,'Тип оплаты':ch=='Шафа'?$('#npt').value:'Післяплата','Дата':iso(new Date()),'ФИО':fio,'Телефон':ph.length==10&&ph[0]=='0'?'38'+ph:ph,'Перевозчик':$('#ncr').value,'ТТН':ttnOk(tt)?tt:'','От ФОП':ch=='Наложка'&&$('#nfop').checked?'Да':'','Условие доставки':ch=='Шафа'&&$('#nsm').checked?'Smart-підписка (Shafa)':'','Аванс':num($('#nad').value)||'','Статус':'Новый','Реал':0};
+ its.forEach(i=>i['№ заказа']=no);Object.assign(o,calc(o,its));
+ const row=(H,x)=>SH[H].map(k=>x[k]??'');
+ try{await act({data:[],upd:[],logs:[['Новый заказ',no,`${ch}: ${fio}, товаров ${its.length}`]],msg:'Заказ '+no+' создан',add:[{sheet:'Заказы',rows:[row('Заказы',o)],objs:[o],into:S.orders},{sheet:'Товары',rows:its.map(i=>row('Товары',i)),objs:its,into:S.items}]});$('#no').remove()}catch(e){alert('Не удалось сохранить: '+e.message)}}
 window.addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render();
  const t=JSON.parse(localStorage.tk||'null');
  if(SID&&ME&&t&&t.exp>Date.now()){tok=t.tok;start()}
