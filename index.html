@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EazyLook</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#17181c"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#17181c;--paper:#f4efe4;--card:#fffdf8;--mu:#6c6a63;--ac:#ffd43b;--line:#d8d2c3}
@@ -42,8 +42,16 @@ input,select,textarea{width:100%;padding:11px 12px;border:2px solid var(--ink);b
 .pr{font-size:22px;font-weight:800}.pf{background:#fff;color:#2b8a3e;font-weight:800;font-size:13px;padding:2px 9px;border-radius:4px;border:2px solid var(--ink)}.pf.neg{color:#c92a2a}.pf.no{color:var(--mu);font-weight:600}
 .oc .mu{color:#ffffffcc}.oc .why{color:#fff;background:#c92a2a;padding:1px 6px;display:inline-block;border-radius:3px}
 .oh{padding:12px 14px;color:#fff;border:2px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);margin:12px 0}
+.lb{display:inline-block;font-weight:700;font-size:12px;padding:1px 7px;border-radius:4px;margin:2px 4px 2px 0;border:2px solid #fff;color:#fff;background:transparent}
+.lb-n{background:#fff;color:var(--ink);border-color:var(--ink);font-size:16px;font-weight:800}.lb-c{background:var(--ink);border-color:var(--ink);text-transform:uppercase;letter-spacing:.4px}.lb-p{border-style:dashed}
+.lb-f{background:#00000040;border-color:#00000040;font-size:14px}.lb-k{background:var(--ac);color:var(--ink);border-color:var(--ink)}.lb-s{background:#fff;color:var(--ink);border-color:var(--ink)}
+.lb-o{background:#ffffff26}.lb-q{background:var(--ink);border-color:var(--ink)}.lb-m{background:#d3f9d8;color:#1b6b2c;border-color:var(--ink)}.lb-z{background:#ffe8cc;color:#a14b00;border-color:var(--ink)}
+.lb-t{font-family:ui-monospace,Consolas,monospace;background:#ffffff1f}
+.lt .lb{color:var(--ink);border-color:var(--ink)}.lt .lb-c,.lt .lb-q{color:#fff}.lt .lb-o{background:#ece6d6}.lt .lb-t{background:#ece6d6}
+.lb-d{background:#fff3bf;color:var(--ink);border-color:var(--ink)}.lb-w{background:#ffd8a8;color:#7a2e00;border-color:var(--ink)}
+.tabs button{position:relative}
 </style></head><body>
-<header><span>EazyLook</span><span id="who" onclick="settings()" style="cursor:pointer"></span></header>
+<header><span style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--ac)">EazyLook</span><span id="who" onclick="settings()" style="cursor:pointer"></span></header>
 <main id="app"></main>
 <div class="tabs" id="tabs" hidden></div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -140,7 +148,8 @@ function can(o){ // что можно делать с заказом в его �
  A('Добавить комментарий',true);
  A('Изменить заказ (данные)',['Ожидает подтверждения','Новый','Закуплен','Отправлен'].includes(s),'Заказ уже завершён или закрыт',`editOrd(${o._row})`);
  A('Отметить закупку (вкладка «Действия»)',['Новый','Закуплен'].includes(s)&&!allBought(o),allBought(o)?'Всё уже закуплено':'Заказ не в стадии закупки');
- A('Получить аванс',num(o['Аванс'])>0&&!adv&&!['Закрыт','Отменен'].includes(s),num(o['Аванс'])>0?'Аванс уже получен или заказ закрыт':'У заказа нет аванса');
+ A('Получить аванс',!adv&&!['Закрыт','Отменен'].includes(s),'Аванс уже получен или заказ закрыт',`advOrd(${o._row})`);
+ A('Указать закупку',(itemsOf(o).length>0&&!['Закрыт','Отменен'].includes(s)),'Нет товаров или заказ закрыт',`costForm(${o._row})`);
  A('Указать или изменить ТТН',!['Закрыт','Отменен'].includes(s),'Заказ закрыт',`ttnEd(${o._row})`);
  A('Отправить заказ',['Новый','Закуплен'].includes(s)&&allBought(o),'Сначала нужно закупить все товары');
  A('Оформить возврат заказа',s=='Выполнен','Возврат возможен только у выполненных заказов (14 дней)');
@@ -153,18 +162,18 @@ function can(o){ // что можно делать с заказом в его �
 function render(){
  $('#who').textContent=(ME?ME+' · ':'')+'⚙ Настройки';
  const t=$('#tabs');t.hidden=!tok;
- t.innerHTML=[['orders','🧾','Заказы'],['act','⚡','Действия'],['log','🕘','Журнал']].map(([k,ic,n])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';S.sub='';render()"><i>${ic}</i>${n}</button>`).join('');
+ t.innerHTML=[['orders','🧾','Заказы'],['act','⚡','Действия'],['log','🕘','Журнал']].map(([k,ic,n])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';S.sub='';render()"><i>${ic}</i>${n}${k=='act'&&remN()?`<span class="bdg" style="top:0;right:14px">${remN()}</span>`:''}</button>`).join('');
  const a=$('#app');
- if(!SID)return a.innerHTML=`<div class="card"><h3>Первая настройка</h3>
+ if(!SID)return a.innerHTML=`<div class="card"><img src="logo.png" alt="EazyLook" style="width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 10px"><h3>Первая настройка</h3>
   <div class="hint">Откройте вашу Google Таблицу и скопируйте адрес из строки браузера целиком, вставьте сюда.</div>
   <input id="sid" placeholder="Адрес или ID Google Таблицы" value="${esc(SID||'')}">
   <div class="hint">Своё имя можно не вводить: приложение спросит его один раз после входа и запомнит для вашего аккаунта.</div>
   <input id="me" placeholder="Ваше имя" value="${esc(ME||'')}">
   <button class="btn" onclick="saveCfg()">Сохранить</button></div>`;
- if(!tok)return a.innerHTML=`<div class="card"><h3>Вход</h3><div class="hint">Нажмите кнопку и выберите рабочий аккаунт Google.</div>
+ if(!tok)return a.innerHTML=`<div class="card"><img src="logo.png" alt="EazyLook" style="width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 10px"><h3>Вход</h3><div class="hint">Нажмите кнопку и выберите рабочий аккаунт Google.</div>
   <button class="btn" onclick="start()">${localStorage.em?'Продолжить как '+esc(localStorage.em):'Войти через Google'}</button><div id="err"></div></div>`;
  if(S.tab=='orders')return a.innerHTML=ordersHtml();
- if(S.tab=='act')return a.innerHTML=({buy:buyHtml,ship:shipHtml,adv:advHtml,chk:chkHtml,pick:pickHtml,ref:refHtml,ret:retHtml,bal:balHtml,com:comHtml,stk:stkHtml}[S.sub]||actHtml)();
+ if(S.tab=='act')return a.innerHTML=({cost:costHtml,buy:buyHtml,ship:shipHtml,adv:advHtml,chk:chkHtml,pick:pickHtml,ref:refHtml,ret:retHtml,bal:balHtml,com:comHtml,stk:stkHtml}[S.sub]||actHtml)();
  a.innerHTML=`<div class="hint">Журнал: что, когда и по какому заказу происходило.</div>`+expHtml()+S.log.slice(-100).reverse().map(e=>`<div class="card" onclick="logDetail('${e.ID}')" style="cursor:pointer"><div class="row"><b>${esc(e['Тип'])}</b><span>${fdt(e['Дата'])}</span></div>${e['№ заказа']?'Заказ '+esc(e['№ заказа'])+' · ':''}${esc(e['Описание'])}${e['Сумма']?' · '+money(e['Сумма']):''}${e['Счёт']?' · '+esc(e['Счёт']):''}${e['Остаток после']!==''&&e['Остаток после']!=null?' → остаток '+money(e['Остаток после']):''}</div>`).join('')||'<div class="card">Пока пусто</div>'}
 function ordersHtml(){
  let L=S.orders.filter(o=>o['№']);const q=S.q.toLowerCase(),m=Date.now()-30*864e5;
@@ -175,14 +184,14 @@ function ordersHtml(){
  return `<div class="hint">Нажмите на заказ, чтобы открыть его и посмотреть, что с ним можно сделать.</div><button class="btn" onclick="newOrder()">➕ Новый заказ</button>
  <input placeholder="Поиск: номер, имя, телефон, ТТН, код" value="${esc(S.q)}" oninput="S.q=this.value;render();this.focus()">
  <div>${[['all','За всё время'],['mon','За месяц'],['act','Активные']].map(([k,n])=>`<button class="btn ${S.flt==k?'':'sec'}" onclick="S.flt='${k}';render()">${n}</button>`).join('')}</div>`+
- `<div>${['','Пром','Эпицентр','Шафа','Наложка'].map(c=>`<button class="btn sm ${S.ch==c?'':'sec'}" onclick="S.ch='${c}';render()">${c||'Все каналы'}</button>`).join('')}</div><div class="mu" style="margin:6px 4px">Заказов: ${L.length} · на сумму ${money(L.reduce((s,o)=>s+total(o),0))}</div>`+(L.map(o=>`<div class="oc" style="background:${CHC[o['Канал']]||'#555'}" onclick="openOrder('${esc(o['№'])}')"><div class="ob"><div class="row"><span class="on">№ ${esc(o['№'])}</span><span class="ch">${esc(o['Канал'])} · ${esc(o['Тип оплаты']||'тип оплаты?')}</span></div><div class="who">${esc(o['ФИО'])}</div>${itemsOf(o).map(i=>`<div class="oi"><b>${esc(i['Код'])}</b> · ${esc(i['Размер'])} · ${esc(i['Цвет'])} × ${esc(i['Количество']||1)}${nameOf(i)?' · '+esc(nameOf(i)):''}</div>`).join('')}${ttnOk(o['ТТН'])?`<div class="mu">ТТН ${esc(o['ТТН'])}</div>`:''}${ttnOk(o['Возвратная ТТН'])?`<div class="mu">↩ Возвратная ТТН ${esc(o['Возвратная ТТН'])}</div>`:''}${o['Статус']=='Выполнен'&&ttnOk(o['Возвратная ТТН'])?'<div class="why">⚠ Клиент создал возврат</div>':''}<div class="row" style="margin-top:6px"><span class="pr">${money(total(o))}</span>${pfPill(o)}</div></div><div class="os" style="background:${ST[o['Статус']]||'#868e96'};color:${ink(ST[o['Статус']]||'#868e96')}"><span>${esc(o['Статус']||'—')}</span>${rcp(o)}</div></div>`).join('')||'<div class="card">Заказов не найдено</div>')}
+ `<div>${['','Пром','Эпицентр','Шафа','Наложка'].map(c=>`<button class="btn sm ${S.ch==c?'':'sec'}" onclick="S.ch='${c}';render()">${c||'Все каналы'}</button>`).join('')}</div><div class="mu" style="margin:6px 4px">Заказов: ${L.length} · на сумму ${money(L.reduce((s,o)=>s+total(o),0))}</div>`+(L.map(o=>`<div class="oc" style="background:${CHC[o['Канал']]||'#555'}" onclick="openOrder('${esc(o['№'])}')"><div class="ob"><div class="row"><span class="lb lb-n">№ ${esc(o['№'])}</span><span><span class="lb lb-d">📅 ${fdate(o['Дата'])}</span><span class="lb lb-c">${esc(o['Канал'])}</span><span class="lb lb-p">${esc(o['Тип оплаты']||'тип оплаты?')}</span></span></div><div><span class="lb lb-f">👤 ${esc(o['ФИО'])}</span></div>${itemsOf(o).map(i=>`<div class="oi"><span class="lb lb-k">${esc(i['Код'])}</span><span class="lb lb-s">${esc(i['Размер'])}</span><span class="lb lb-o">${esc(i['Цвет'])}</span><span class="lb lb-q">×${esc(i['Количество']||1)}</span><span class="lb lb-m">${money(i['Цена за шт'])}</span>${num(i['Стоимость закупки'])?`<span class="lb lb-z">закуп ${money(i['Стоимость закупки'])}</span>`:''}${nameOf(i)?`<div class="mu">${esc(nameOf(i))}</div>`:''}</div>`).join('')}${noCost(o)?'<span class="lb lb-w">⚠ укажите закупку</span>':''}${ttnOk(o['ТТН'])?`<span class="lb lb-t">ТТН ${esc(o['ТТН'])}</span>`:''}${ttnOk(o['Возвратная ТТН'])?`<span class="lb lb-t">↩ ${esc(o['Возвратная ТТН'])}</span>`:''}${o['Статус']=='Выполнен'&&ttnOk(o['Возвратная ТТН'])?'<div class="why">⚠ Клиент создал возврат</div>':''}<div class="row" style="margin-top:6px"><span class="pr">${money(total(o))}</span>${pfPill(o)}</div></div><div class="os" style="background:${ST[o['Статус']]||'#868e96'};color:${ink(ST[o['Статус']]||'#868e96')}"><span>${esc(o['Статус']||'—')}</span>${rcp(o)}</div></div>`).join('')||'<div class="card">Заказов не найдено</div>')}
 function openOrder(n){
  const o=S.orders.find(x=>x['№']==n);if(!o)return;const d=document.createElement('div');d.className='full';d.id='ord';
  const F=['Канал','Тип оплаты','Дата','ФИО','Телефон','Перевозчик','ТТН','Возвратная ТТН','Состояние посылки','Условие доставки','Стоимость доставки','Аванс','Аванс получен','Выкуп','Комиссия сайта','Комиссия банка','Выплата','Профит','Реал','Чек выдан','Стоимость возвратной доставки','Возвращено клиенту','Комиссия сайта возвращена'];
  const cm=S.log.filter(e=>e['Тип']=='Комментарий'&&e['№ заказа']==n&&e['Отменена']!='Да').reverse();
  d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад к заказам</button><div class="oh" style="background:${CHC[o['Канал']]||'#555'}"><div class="row"><b style="font-size:20px">Заказ № ${esc(n)}</b><span class="st" style="background:${ST[o['Статус']]||'#868e96'};color:${ink(ST[o['Статус']]||'#868e96')};border:2px solid #17181c">${esc(o['Статус'])}</span></div><div>${esc(o['Канал'])} · ${esc(o['Тип оплаты']||'')}</div></div><div class="card"><div class="row"><span class="pr">${money(total(o))}</span>${pfPill(o)}</div></div>
  <div class="card kv">${F.filter(k=>o[k]!==''&&!(k=='Возвратная ТТН'&&!ttnOk(o[k]))).map(k=>`<b>${k}</b><span>${k=='Дата'?fdate(o[k]):esc(o[k])}${k=='Телефон'?` <a href="#" onclick="navigator.clipboard.writeText('${esc(o[k])}');return false">копировать</a>`:''}</span>`).join('')}</div>
- ${psSel(o)}<div class="card"><b>Товары</b>${itemsOf(o).map(i=>`<div class="it">${esc(nameOf(i))} ${esc(i['Код'])} · ${esc(i['Размер'])} · ${esc(i['Цвет'])} × ${esc(i['Количество'])} · ${money(i['Цена за шт'])} · куплено ${esc(i['Закуплено шт']||0)}</div>`).join('')||'Товаров нет'}</div>
+ ${psSel(o)}<div class="card lt"><b>Товары</b>${itemsOf(o).map(i=>`<div class="it">${nameOf(i)?`<div style="font-weight:700;color:var(--ink)">${esc(nameOf(i))}</div>`:''}<span class="lb lb-k">${esc(i['Код'])}</span><span class="lb lb-s">${esc(i['Размер'])}</span><span class="lb lb-o">${esc(i['Цвет'])}</span><span class="lb lb-q">×${esc(i['Количество']||1)}</span><span class="lb lb-m">${money(i['Цена за шт'])}</span><span class="lb lb-z">${num(i['Стоимость закупки'])?'закуп '+money(i['Стоимость закупки'])+' · ':''}куплено ${esc(i['Закуплено шт']||0)} из ${esc(i['Количество']||1)}</span></div>`).join('')||'Товаров нет'}</div>
  <div class="card"><b>Что можно сделать</b><div class="hint">Серые кнопки сейчас недоступны, под ними написана причина.</div>${can(o).map((a,i)=>`<div><button class="btn ${a.ok?'':'off'}" onclick="${a.ok?(a.fn||(i==0?"$('#cm').focus()":"alert('Эта функция появится в следующей версии')")):`alert('${esc(a.why)}')`}">${a.n}</button>${a.ok?'':`<div class="why">${esc(a.why)}</div>`}</div>`).join('')}</div>
  <div class="card"><b>Комментарии</b><textarea id="cm" rows="2" placeholder="Напишите комментарий к заказу"></textarea><button class="btn" onclick="addCm('${esc(n)}')">Добавить комментарий</button>
  ${cm.map(e=>`<div class="it">${fdt(e['Дата'])} · ${esc(e['Кто'])}: ${esc(e['Описание'])}</div>`).join('')}</div>`;
@@ -211,7 +220,7 @@ const advL=()=>S.orders.filter(o=>num(o['Аванс'])>0&&o['Аванс полу
 const back=`<button class="btn sec" onclick="S.sub='';render()">← Все действия</button>`;
 const sumc=(a,b,c)=>`<div class="card sum"><div class="mu">${a}</div><div class="big">${b}</div><div class="mu">${c}</div></div>`;
 function actHtml(){const cnt={buy:toBuy().length,ship:S.orders.filter(o=>o['Статус']=='Закуплен').length,adv:advL().length,chk:chkL().length,pick:pickL().length,ref:refL().length,ret:retL().length,com:comL().length,stk:stkL().length};
- return `<div class="hint">Выберите, что хотите сделать. Цифра на плитке показывает, сколько дел ждёт вас.</div><div class="grid">`+ACTIONS.map(n=>{const k=SUB[n];return `<div class="tile ${k?'':'dim'}" onclick="${k?`S.sub='${k}';render()`:"toast('Появится в следующей версии')"}"><div class="ic">${IC[n]}</div><b>${n}</b>${k&&cnt[k]?`<span class="bdg">${cnt[k]}</span>`:''}${k?'':'<small>скоро</small>'}</div>`}).join('')+`</div>`}
+ return `${remHtml()}<div class="hint">Выберите, что хотите сделать. Цифра на плитке показывает, сколько дел ждёт вас.</div><div class="grid">`+ACTIONS.map(n=>{const k=SUB[n];return `<div class="tile ${k?'':'dim'}" onclick="${k?`S.sub='${k}';render()`:"toast('Появится в следующей версии')"}"><div class="ic">${IC[n]}</div><b>${n}</b>${k&&cnt[k]?`<span class="bdg">${cnt[k]}</span>`:''}${k?'':'<small>скоро</small>'}</div>`}).join('')+`</div>`}
 function buyHtml(){const G={};let tq=0,tm=0,np=0;
  toBuy().forEach(x=>{const s=sup(x.i['Код']),k=s['Улица']||'Улица не указана',q=(num(x.i['Количество'])||1)-num(x.i['Закуплено шт']);tq+=q;tm+=q*num(x.i['Стоимость закупки']);np++;(G[k]=G[k]||[]).push({...x,s,q})});
  const ks=Object.keys(G).sort();
@@ -220,14 +229,14 @@ function buyHtml(){const G={};let tq=0,tm=0,np=0;
   a.sort((x,y)=>num(x.s['Контейнер'])-num(y.s['Контейнер'])||String(x.i['Код']).localeCompare(y.i['Код'])).map(({i,o,s,q})=>`<div class="card">
   <div class="row"><span class="art">${esc(i['Код'])}</span><span class="qty">× ${q} шт</span></div>
   <div class="big">${esc(i['Цвет'])} · р. ${esc(i['Размер'])}</div>
-  <div class="row"><span class="cost">${money(i['Стоимость закупки'])} <small>за шт</small></span><span class="mu">итого ${money(q*num(i['Стоимость закупки']))}</span></div>
+  <div class="row"><span class="cost">${num(i['Стоимость закупки'])?money(i['Стоимость закупки'])+' <small>за шт</small>':'<span style="color:#c92a2a">укажите закупку</span>'}</span><span class="mu">итого ${money(q*num(i['Стоимость закупки']))}</span></div>
   <div class="cont">${esc(s['Поставщик']||'Поставщик не найден (№ '+String(i['Код']).split('/')[0]+')')} ${esc(cl(s['Контейнер']))}</div>${nameOf(i)?`<div class="mu">${esc(nameOf(i))}</div>`:''}
   <div class="mu">Заказ ${esc(o['№'])} · ${esc(o['Канал'])} · ${esc(o['ФИО'])}</div>
   ${stBtn(i,q)}<button class="btn" onclick="buy(${i._row},${q})">✓ Куплено</button><button class="btn sec" onclick="editItem(${i._row})">✎ Изменить</button></div>`).join('')}).join('')||'<div class="card">Всё закуплено 🎉</div>')}
 function shipHtml(){const L=S.orders.filter(o=>o['Статус']=='Закуплен');
  return back+sumc('К отправке',L.length+' заказов','на сумму '+money(L.reduce((s,o)=>s+total(o),0)))+`<div class="hint">Выберите службу доставки и впишите ТТН. Если доставку оплатили вы, впишите сумму.</div>`+
  (L.map(o=>`<div class="card"><div class="row"><b>№ ${esc(o['№'])}</b><span class="chip">${esc(o['Канал'])}</span></div><div class="big">${esc(o['ФИО'])}</div>${itemsOf(o).map(i=>`<div class="it"><b>${esc(i['Код'])}</b> · ${esc(i['Цвет'])} · р. ${esc(i['Размер'])} × ${esc(i['Количество'])}${nameOf(i)?' · '+esc(nameOf(i)):''}</div>`).join('')}
-  <select id="c${o._row}">${CAR.map(c=>`<option ${o['Перевозчик']==c?'selected':''}>${c}</option>`).join('')}</select><input id="t${o._row}" placeholder="ТТН (обязательно)" value="${esc(ttnOk(o['ТТН'])?o['ТТН']:'')}" oninput="this.parentNode.querySelector('.go').classList.toggle('off',!ttnOk(this.value.trim()))"><input id="d${o._row}" type="number" placeholder="Сколько заплатили вы за доставку (если платили)">${o['Канал']=='Пром'&&!ttnOk(o['ТТН'])?`<button class="btn sec" onclick="genTtn(${o._row})">⚙️ Сгенерировать ТТН на Проме</button>`:''}<button class="btn go ${ttnOk(o['ТТН'])?'':'off'}" onclick="ship(${o._row})">📦 Отправлено</button></div>`).join('')||'<div class="card">Нет заказов к отправке</div>')}
+  <select id="c${o._row}">${CAR.map(c=>`<option ${o['Перевозчик']==c?'selected':''}>${c}</option>`).join('')}</select><input id="t${o._row}" placeholder="ТТН (обязательно)" value="${esc(ttnOk(o['ТТН'])?o['ТТН']:'')}" oninput="this.parentNode.querySelector('.go').classList.toggle('off',!ttnOk(this.value.trim()))"><input id="d${o._row}" type="number" placeholder="Сколько заплатили вы за доставку (если платили)">${o['Канал']=='Пром'&&!ttnOk(o['ТТН'])?`<a class="btn sec" style="display:inline-block;text-decoration:none" href="https://my.prom.ua/cms/order/edit/${esc(o['№'])}" target="_blank" rel="noopener">⚙️ Создать ТТН на Проме</a><div class="mu">Нажмите «Создать ТТН» на Проме: она появится здесь сама в течение 10 минут.</div>`:''}<button class="btn go ${ttnOk(o['ТТН'])?'':'off'}" onclick="ship(${o._row})">📦 Отправлено</button></div>`).join('')||'<div class="card">Нет заказов к отправке</div>')}
 async function ship(row){const o=S.orders.find(x=>x._row==row),c=$('#c'+row).value,t=$('#t'+row).value.trim(),d=num($('#d'+row).value);
  if(!ttnOk(t))return alert('Сначала укажите настоящую ТТН (цифры, иногда буквы). Пусто и прочерк не подходят.');
  const nd=num(o['Стоимость доставки'])+d,v={'Перевозчик':c,'ТТН':t,'Состояние посылки':'В пути','Дата отправки':new Date().toISOString().slice(0,10),'Стоимость доставки':nd||'','Реал':rnd(num(o['Реал'])-d),'Статус':'Отправлен'};
@@ -379,17 +388,17 @@ const parseT=t=>{t=String(t||'').trim();const m=t.match(/^(.*?)\s*р\.\s*([A-Za-
  if(m)return{n:m[1].trim(),s:m[2],c:m[3].trim(),k:m[4].replace(/\s/g,'').replace('|','/')};
  const c=t.match(/\((\d+\s*[\/|]\s*\d+)\)\s*$/);return{n:t,s:'-',c:'-',k:c?c[1].replace(/\s/g,'').replace('|','/'):''}};
 let NI=1;
-const nit=n=>`<div class="card"><b>Товар ${n+1}</b><input id="nt${n}" placeholder="Название целиком (размер, цвет и артикул в конце)"><input id="np${n}" type="number" placeholder="Цена за шт"><input id="nq${n}" type="number" placeholder="Количество" value="1"><input id="nc${n}" type="number" placeholder="Закупка за шт (если известна)"></div>`;
+const nit=n=>`<div class="card"><b>Товар ${n+1}</b> <button class="btn sm sec" onclick="this.closest('.card').remove()">✕ Убрать</button><input id="nt${n}" placeholder="Название целиком (размер, цвет и артикул в конце)"><input id="np${n}" type="number" placeholder="Цена за шт"><input id="nq${n}" type="number" placeholder="Количество" value="1"><input id="nc${n}" type="number" placeholder="Закупка за шт (если известна)"></div>`;
 function newOrder(){NI=1;const d=document.createElement('div');d.className='full';d.id='no';
  d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад</button><h2>Новый заказ</h2><div class="card"><label class="mu">Канал</label><select id="nch" onchange="nof()"><option>Наложка</option><option>Шафа</option><option>Эпицентр</option></select><div id="nfm"></div></div>`;document.body.append(d);nof()}
 function nof(){const ch=$('#nch').value,f=$('#nfm');
  if(ch=='Эпицентр'){f.innerHTML=`<div class="hint">Вставьте ссылку на заказ из кабинета Эпицентра (или его идентификатор). Заказ появится в списке в течение 10 минут.</div><input id="nlk" placeholder="Ссылка или ID заказа Эпицентра"><button class="btn" onclick="saveNew()">Отправить запрос</button>`;return}
  f.innerHTML=(ch=='Шафа'?`<input id="nn" placeholder="Номер заказа Шафы (цифры)"><select id="npt"><option>Безопасная оплата</option><option>Післяплата</option></select><label class="mu"><input type="checkbox" id="nsm" style="width:auto"> Клиент со Smart-підпискою</label><br>`:`<label class="mu"><input type="checkbox" id="nfop" style="width:auto" checked> Отправка от имени ФОП</label><br>`)+
- `<input id="nfio" placeholder="ФИО клиента"><input id="nph" placeholder="Телефон"><select id="ncr"><option>Нова Пошта</option><option>Meest</option><option>Розетка (PRM)</option><option>Укрпошта</option></select><input id="ntt" placeholder="ТТН (можно позже)"><input id="nad" type="number" placeholder="Аванс (если есть)"><div id="nit">${nit(0)}</div><button class="btn sec" onclick="NI++;$('#nit').insertAdjacentHTML('beforeend',nit(NI-1))">+ ещё товар</button><button class="btn" onclick="saveNew()">Сохранить заказ</button>`}
+ `<input id="nfio" placeholder="ФИО клиента"><input id="nph" placeholder="Телефон"><select id="ncr"><option>Нова Пошта</option><option>Meest</option><option>Розетка (PRM)</option><option>Укрпошта</option></select><input id="ntt" placeholder="ТТН (можно позже; ФИО и телефон подставятся сами)" oninput="ttnLookup(this.value)"><input id="nad" type="number" placeholder="Аванс (если есть)"><div id="nit">${nit(0)}</div><button class="btn sec" onclick="NI++;$('#nit').insertAdjacentHTML('beforeend',nit(NI-1))">+ ещё товар</button><button class="btn" onclick="saveNew()">Сохранить заказ</button>`}
 async function saveNew(){const ch=$('#nch').value;
  if(ch=='Эпицентр'){const lk=$('#nlk').value.trim();if(!lk)return alert('Вставьте ссылку или ID заказа');
   try{await app('Очередь!A1',[[Date.now(),new Date().toISOString(),'Эпицентр заказ',lk,'ожидает','']]);$('#no').remove();toast('Запрос отправлен: заказ появится в течение 10 минут')}catch(e){alert('Не удалось сохранить: '+e.message)}return}
- const its=[];for(let n=0;n<NI;n++){const t=$('#nt'+n).value.trim(),p=num($('#np'+n).value),q=num($('#nq'+n).value)||1;if(!t&&!p)continue;const x=parseT(t);
+ const its=[];for(let n=0;n<NI;n++){if(!$('#nt'+n))continue;const t=$('#nt'+n).value.trim(),p=num($('#np'+n).value),q=num($('#nq'+n).value)||1;if(!t&&!p)continue;const x=parseT(t);
   if(!x.k||!p)return alert('У товара '+(n+1)+' нужны артикул в конце названия, например (18/1276), и цена');
   its.push({'Название':x.n,'Код':x.k,'Размер':x.s,'Цвет':x.c,'Количество':q,'Цена за шт':p,'Стоимость закупки':num($('#nc'+n).value)||'','Закуплено шт':0})}
  const fio=$('#nfio').value.trim();if(!fio||!its.length)return alert('Укажите ФИО и хотя бы один товар');
@@ -418,6 +427,26 @@ const CHC={'Пром':'#6f42c1','Эпицентр':'#0b7285','Шафа':'#c2255c
 const ink=c=>['#ffd43b','#adb5bd','#ced4da'].includes(String(c).toLowerCase())?'#17181c':'#fff';
 const profitOf=o=>{const its=itemsOf(o);if(!its.length||its.some(i=>!num(i['Стоимость закупки'])))return null;return o['Профит']!==''?num(o['Профит']):calc(o)['Профит']};
 const pfPill=o=>{const p=profitOf(o);return p===null?'<span class="pf no">профит: нет закупки</span>':`<span class="pf ${p<0?'neg':''}">профит ${p>0?'+':''}${money(p)}</span>`};
+const noCost=o=>!['Отменен','Отказ','Закрыт'].includes(o['Статус'])&&(inLive(o)||['Новый','Закуплен'].includes(o['Статус']))&&itemsOf(o).some(i=>!num(i['Стоимость закупки']));
+const costL=()=>S.orders.filter(noCost);
+const remN=()=>costL().length+chkL().length;
+const lastCost=code=>{const a=S.items.filter(x=>x['Код']==code&&num(x['Стоимость закупки']));return a.length?num(a[a.length-1]['Стоимость закупки']):''};
+function remHtml(){const a=costL().length,b=chkL().length;
+ return `<div class="card"><b>⏰ Важные дела</b>${a||b?'':'<div class="mu">Сейчас всё сделано 🎉</div>'}${a?`<div><button class="btn" onclick="S.sub='cost';render()">Указать закупку: заказов ${a}</button></div>`:''}${b?`<div><button class="btn" onclick="S.sub='chk';render()">Выдать чеки: заказов ${b}</button></div>`:''}</div>`}
+function costHtml(){const L=costL();return back+sumc('Нужно указать закупочную стоимость',L.length+' заказов','без неё не считается профит')+`<div class="hint">Впишите, сколько стоит закупка каждой штуки. Подставлена цена, по которой вы закупали этот артикул раньше, проверьте её.</div>`+
+ (L.map(o=>`<div class="card lt"><div class="row"><span class="lb lb-n">№ ${esc(o['№'])}</span><span><span class="lb lb-d">📅 ${fdate(o['Дата'])}</span><span class="lb lb-c">${esc(o['Канал'])}</span></span></div>${itemsOf(o).map(i=>`<div class="it"><span class="lb lb-k">${esc(i['Код'])}</span><span class="lb lb-s">${esc(i['Размер'])}</span><span class="lb lb-o">${esc(i['Цвет'])}</span><span class="lb lb-m">${money(i['Цена за шт'])}</span>${nameOf(i)?`<div class="mu">${esc(nameOf(i))}</div>`:''}<input id="cc${i._row}" type="number" placeholder="Закупка за шт" value="${num(i['Стоимость закупки'])||lastCost(i['Код'])}"></div>`).join('')}<button class="btn" onclick="saveCost(${o._row})">Сохранить закупку</button></div>`).join('')||'<div class="card">У всех заказов указана закупка 🎉</div>')}
+async function saveCost(row){const o=S.orders.find(x=>x._row==row),its=itemsOf(o),nv=its.map(i=>num(document.getElementById('cc'+i._row).value));
+ if(nv.some(x=>!(x>0)))return alert('Впишите закупку для каждого товара');
+ const upd=its.map((i,k)=>[i,{'Стоимость закупки':nv[k]}]),vo=calc(o,its.map((i,k)=>({...i,'Стоимость закупки':nv[k]}))),data=upd.flatMap(([i,v])=>wi(i,v)).concat(wr(o,vo));upd.push([o,vo]);
+ try{await act({data,upd,logs:[['Закупка указана',o['№'],'Закупочная стоимость: '+nv.map(x=>money(x)).join(', ')]],msg:'Закупка указана: заказ '+o['№']});if($('#ord')){$('#ord').remove();openOrder(o['№'])}}catch(e){alert('Не удалось сохранить: '+e.message)}}
+function costForm(row){const o=S.orders.find(x=>x._row==row),d=document.createElement('div');d.className='full';d.id='cf';
+ d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад</button><h2>Закупка по заказу ${esc(o['№'])}</h2><div class="card lt">`+itemsOf(o).map(i=>`<div class="it"><span class="lb lb-k">${esc(i['Код'])}</span><span class="lb lb-s">${esc(i['Размер'])}</span><span class="lb lb-o">${esc(i['Цвет'])}</span><input id="cc${i._row}" type="number" placeholder="Закупка за шт" value="${num(i['Стоимость закупки'])||lastCost(i['Код'])}"></div>`).join('')+`<button class="btn" onclick="saveCost(${row}).then(()=>{if(!S.orders.find(x=>x._row==${row})||!document.getElementById('cc'+S.items.find(i=>i['№ заказа']==S.orders.find(x=>x._row==${row})['№'])._row))document.getElementById('cf')&&document.getElementById('cf').remove()})">Сохранить</button></div>`;document.body.append(d)}
+function advOrd(row){const o=S.orders.find(x=>x._row==row),d=document.createElement('div');d.className='full';d.id='av';
+ d.innerHTML=`<button class="btn sec" onclick="this.parentNode.remove()">← Назад</button><h2>Аванс по заказу ${esc(o['№'])}</h2><div class="card"><label class="mu">Сколько аванса получено</label><input id="a${row}" type="number" value="${num(o['Аванс'])||''}"><button class="btn" onclick="gotAdv(${row}).then(()=>{if(S.orders.find(x=>x._row==${row})['Аванс получен']=='Да'){$('#av').remove();if($('#ord')){$('#ord').remove();openOrder(S.orders.find(x=>x._row==${row})['№'])}}})">💰 Аванс получен</button></div>`;document.body.append(d)}
+let _tl=0;
+async function ttnLookup(v){v=String(v).trim();if(!/^\d{14}$/.test(v))return;const g=k=>(S.cfg.find(r=>r['Ключ']==k)||{})['Значение'],u=g('svc_url'),t=g('svc_token');if(!u||!t)return;const id=++_tl;
+ try{const j=await (await fetch(u+'?action=ttn&n='+v+'&t='+encodeURIComponent(t))).json();if(id!=_tl||!j.ok)return;
+  if(j.name&&!$('#nfio').value.trim())$('#nfio').value=j.name;if(j.phone&&!$('#nph').value.trim())$('#nph').value=j.phone;toast('Данные клиента подставлены по ТТН')}catch(e){}}
 window.addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');render();
  const t=JSON.parse(localStorage.tk||'null');
  if(SID&&t&&t.exp>Date.now()){tok=t.tok;start()}
